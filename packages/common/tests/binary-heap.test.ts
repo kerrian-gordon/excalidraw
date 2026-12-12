@@ -85,6 +85,26 @@ describe("BinaryHeap", () => {
       expect(heap.size()).toBe(4);
       expect(heap.pop()).toBe(3);
     });
+
+    it("is a no-op for an element that isn't in the heap", () => {
+      const heap = numberHeap();
+      [5, 3, 8, 1, 9].forEach((n) => heap.push(n));
+
+      heap.remove(42);
+
+      expect(heap.size()).toBe(5);
+      expect(drain(heap)).toEqual([1, 3, 5, 8, 9]);
+    });
+
+    it("is a no-op for an element that was already popped", () => {
+      const heap = numberHeap();
+      [5, 3, 8].forEach((n) => heap.push(n));
+      const popped = heap.pop()!;
+
+      heap.remove(popped);
+
+      expect(drain(heap)).toEqual([5, 8]);
+    });
   });
 
   describe("rescoreElement", () => {
@@ -102,6 +122,21 @@ describe("BinaryHeap", () => {
       heap.rescoreElement(c);
 
       expect(heap.pop()).toBe(c);
+      expect(heap.pop()).toBe(a);
+      expect(heap.pop()).toBe(b);
+    });
+
+    it("is a no-op for a node that isn't in the heap", () => {
+      const heap = new BinaryHeap<Node>((node) => node.f);
+
+      const a = { id: "a", f: 10 };
+      const b = { id: "b", f: 20 };
+      [a, b].forEach((node) => heap.push(node));
+
+      const outsider = { id: "x", f: 1 };
+      expect(() => heap.rescoreElement(outsider)).not.toThrow();
+
+      expect(heap.size()).toBe(2);
       expect(heap.pop()).toBe(a);
       expect(heap.pop()).toBe(b);
     });
